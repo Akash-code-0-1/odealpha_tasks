@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Responsive Sketchy To-Do Dashboard</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --marker-font: 'Permanent Marker', cursive;
+            --main-font: 'Inter', sans-serif;
+
+            --paper-bg: #F8F5EE;
+            /* Warm, off-white paper tone */
+            --ink-black: #2A2A2A;
+            /* Darker ink color */
+            --border-sketchy: #444;
+            /* Darker for main sketch lines */
+            --highlight-yellow: #FFD700;
+            /* For marker-like highlights */
+            --marker-red: #FF6B6B;
+            /* Red marker for urgency/delete */
+            --marker-green: #6BFF6B;
+            /* Green marker for complete */
+            --marker-blue: #66CCFF;
+            /* Blue marker for progress/edit */
+
+            --card-bg: #FFFFFF;
+            --shadow-light: 3px 3px 0px rgba(0, 0, 0, 0.1);
+            --shadow-md: 4px 4px 0px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Basic reset and font */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            color: var(--ink-black);
+        }
+
+        body {
+            font-family: var(--main-font);
+            background-color: var(--paper-bg);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 1.5rem;
+            overflow-x: hidden;
+            font-size: 0.9rem;
+        }
+
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 1000px;
+            border: 2px solid var(--border-sketchy);
+            padding: 1.5rem;
+            background-color: var(--card-bg);
+            box-shadow: var(--shadow-md);
+            position: relative;
+            transform: rotate(-0.5deg);
+        }
+
+        .app-title-label {
+            position: absolute;
+            top: -15px;
+            left: 15px;
+            background-color: var(--paper-bg);
+            padding: 0.2rem 0.6rem;
+            font-family: var(--marker-font);
+            font-size: 1.8rem;
+            color: var(--marker-blue);
+            border: 1.5px solid var(--border-sketchy);
+            transform: rotate(-3deg);
+            box-shadow: var(--shadow-light);
+            z-index: 10;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1.5px dashed var(--border-sketchy);
+        }
+
+        header h1 {
+            font-family: var(--marker-font);
+            font-size: 2.2rem;
+            color: var(--ink-black);
+            transform: rotate(1deg);
+        }
+
+        .create-task-btn {
+            background-color: var(--highlight-yellow);
+            color: var(--ink-black);
+            border: 1.5px solid var(--border-sketchy);
+            padding: 0.7rem 1.4rem;
+            font-family: var(--marker-font);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            box-shadow: var(--shadow-light);
+            transform: rotate(-2deg);
+            position: relative;
+        }
+
+        .create-task-btn::before,
+        .create-task-btn::after {
+            content: '';
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.5);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            width: 15px;
+            height: 8px;
+            transform: rotate(45deg);
+            z-index: 1;
+        }
+
+        .create-task-btn::before {
+            top: -5px;
+            left: -5px;
+        }
+
+        .create-task-btn::after {
+            bottom: -5px;
+            right: -5px;
+        }
+
+        .create-task-btn:hover {
+            background-color: #FFEB80;
+            transform: rotate(-2deg) translateY(-1px);
+            box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.18);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .task-panel {
+            background: var(--card-bg);
+            padding: 1.2rem;
+            border: 1.5px solid var(--border-sketchy);
+            box-shadow: var(--shadow-light);
+            display: flex;
+            flex-direction: column;
+            min-height: 300px;
+            max-height: 450px;
+            overflow: hidden;
+            transform: rotate(calc(var(--panel-rotation) * 1deg));
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .task-panel:nth-child(1) {
+            --panel-rotation: 1;
+        }
+
+        .task-panel:nth-child(2) {
+            --panel-rotation: -1.5;
+        }
+
+        .task-panel:nth-child(3) {
+            --panel-rotation: 0.5;
+        }
+
+        .task-panel:hover {
+            transform: rotate(calc(var(--panel-rotation) * 1deg)) translateY(-2px);
+            box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.2);
+        }
+
+        .task-panel h2 {
+            font-family: var(--marker-font);
+            font-size: 1.5rem;
+            margin-bottom: 0.8rem;
+            border-bottom: 1.5px solid var(--border-sketchy);
+            padding-bottom: 0.6rem;
+            color: var(--ink-black);
+            text-align: center;
+        }
+
+        .task-panel:nth-child(1) h2 {
+            color: var(--marker-red);
+        }
+
+        .task-panel:nth-child(2) h2 {
+            color: var(--marker-blue);
+        }
+
+        .task-panel:nth-child(3) h2 {
+            color: var(--marker-green);
+        }
+
+
+        .task-list-wrapper {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding-right: 8px;
+            margin-right: -8px;
+        }
+
+        .task-list-wrapper::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .task-list-wrapper::-webkit-scrollbar-track {
+            background: var(--paper-bg);
+            border-radius: 10px;
+        }
+
+        .task-list-wrapper::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+        }
+
+        .task-list-wrapper::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .task {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px dotted var(--border-sketchy);
+        }
+
+        .task:last-child {
+            border-bottom: none;
+        }
+
+        .task-info {
+            flex-grow: 1;
+            margin-right: 0.8rem;
+            font-size: 0.95rem;
+        }
+
+        .task-info strong {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.1rem;
+            font-size: 0.95rem;
+        }
+
+        .task-info small,
+        .task-info em {
+            font-size: 0.8rem;
+            color: var(--ink-black);
+            opacity: 0.8;
+        }
+
+        .task-info em {
+            font-style: normal;
+            margin-top: 0.2rem;
+        }
+
+        .task-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .task-controls button {
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            opacity: 0.7;
+            transition: opacity 0.1s ease, transform 0.1s ease;
+            padding: 0.15rem;
+        }
+
+        .task-controls button:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .task-controls button:active {
+            transform: scale(0.9);
+        }
+
+        .task-controls .complete-btn {
+            color: var(--marker-green);
+        }
+
+        .task-controls .edit-btn {
+            color: var(--marker-blue);
+        }
+
+        .task-controls .delete-btn {
+            color: var(--marker-red);
+        }
+
+
+        /* Analytics Section - Side by Side and Compact */
+        .analytics-section {
+            display: flex;
+            flex-wrap: wrap;
+            /* Allow wrapping on smaller screens */
+            justify-content: center;
+            /* Center items when they wrap */
+            align-items: flex-start;
+            gap: 1.5rem;
+            /* Space between the two main analytics blocks */
+            padding-top: 1.5rem;
+            border-top: 1.5px dashed var(--border-sketchy);
+        }
+
+        .progress-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0;
+            padding: 0.8rem;
+            background-color: var(--card-bg);
+            border: 1.5px solid var(--border-sketchy);
+            box-shadow: var(--shadow-light);
+            transform: rotate(-0.8deg);
+            min-width: 180px;
+            /* Ensures progress block is not too small */
+            max-width: 200px;
+            /* Prevents it from getting too wide */
+            flex-grow: 1;
+            /* Allow it to grow if space permits */
+        }
+
+        .progress-circle-container {
+            position: relative;
+            width: 120px;
+            /* Smaller circle */
+            height: 120px;
+            border-radius: 50%;
+            background: conic-gradient(var(--marker-blue) var(--progress-percentage), var(--paper-bg) var(--progress-percentage) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--marker-font);
+            font-size: 2.5rem;
+            /* Smaller percentage font */
+            color: var(--ink-black);
+            border: 1.5px solid var(--border-sketchy);
+            box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-label {
+            font-family: var(--main-font);
+            margin-top: 0.8rem;
+            font-size: 1.1rem;
+            text-align: center;
+            font-weight: 600;
+            color: var(--ink-black);
+            transform: rotate(0.5deg);
+        }
+
+        .other-analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            /* Adjusted min-width for better fit */
+            gap: 1rem;
+            flex-grow: 2;
+            /* Allow it to take more space than progress block */
+            align-self: stretch;
+            /* Make it stretch to fill height */
+        }
+
+        .analytics-item {
+            background-color: var(--card-bg);
+            padding: 0.7rem 1rem;
+            border: 1.5px solid var(--border-sketchy);
+            box-shadow: var(--shadow-light);
+            text-align: center;
+            transform: rotate(calc(var(--item-rotation) * 1deg));
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+
+        .analytics-item:nth-child(1) {
+            --item-rotation: 1.5;
+        }
+
+        .analytics-item:nth-child(2) {
+            --item-rotation: -0.5;
+        }
+
+        .analytics-item:nth-child(3) {
+            --item-rotation: 2;
+        }
+
+        .analytics-item:hover {
+            transform: rotate(calc(var(--item-rotation) * 1deg)) translateY(-1px);
+            box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.18);
+        }
+
+        .analytics-value {
+            font-family: var(--marker-font);
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.1rem;
+            color: var(--marker-red);
+        }
+
+        .analytics-item:nth-child(1) .analytics-value {
+            color: var(--marker-blue);
+        }
+
+        .analytics-item:nth-child(2) .analytics-value {
+            color: var(--marker-red);
+        }
+
+        .analytics-item:nth-child(3) .analytics-value {
+            color: var(--marker-red);
+        }
+
+
+        .analytics-label {
+            font-family: var(--main-font);
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--ink-black);
+            opacity: 0.9;
+        }
+
+        /* Modal Styling */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.hide {
+            display: none;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border: 2px solid var(--border-sketchy);
+            box-shadow: var(--shadow-md);
+            width: 100%;
+            max-width: 400px;
+            transform: rotate(-1deg);
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-content h3 {
+            font-family: var(--marker-font);
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            color: var(--marker-blue);
+            border-bottom: 1.5px dashed var(--border-sketchy);
+            padding-bottom: 0.4rem;
+        }
+
+        .modal-content input[type="text"],
+        .modal-content textarea,
+        .modal-content input[type="date"] {
+            width: 100%;
+            padding: 0.7rem 0.8rem;
+            margin-bottom: 0.8rem;
+            border: 1px solid var(--border-sketchy);
+            background-color: var(--paper-bg);
+            font-family: var(--main-font);
+            font-size: 0.95rem;
+            box-shadow: 1px 1px 0px rgba(0, 0, 0, 0.05);
+            transform: rotate(0.5deg);
+        }
+
+        .modal-content input:focus,
+        .modal-content textarea:focus {
+            outline: none;
+            border-color: var(--marker-blue);
+            box-shadow: 3px 3px 0px rgba(0, 0, 0, 0.1), 0 0 0 2px rgba(102, 204, 255, 0.3);
+        }
+
+        .modal-content textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.8rem;
+            margin-top: 1rem;
+        }
+
+        .modal-buttons button {
+            padding: 0.6rem 1.2rem;
+            border: 1.5px solid var(--border-sketchy);
+            background-color: var(--highlight-yellow);
+            font-family: var(--marker-font);
+            font-size: 1rem;
+            cursor: pointer;
+            box-shadow: var(--shadow-light);
+            transform: rotate(-0.5deg);
+            transition: background-color 0.1s ease, transform 0.1s ease;
+        }
+
+        .modal-buttons button:hover {
+            background-color: #FFEB80;
+            transform: rotate(-0.5deg) translateY(-1px);
+            box-shadow: 4px 4px 0px rgba(0, 0, 0, 0.18);
+        }
+
+        .modal-buttons .cancel-btn {
+            background-color: var(--paper-bg);
+            color: var(--ink-black);
+        }
+
+        .modal-buttons .cancel-btn:hover {
+            background-color: #EFE8DA;
+        }
+
+
+        /* Responsive adjustments for all devices */
+        @media (max-width: 1024px) {
+            .dashboard-container {
+                max-width: 900px;
+                padding: 1.2rem;
+            }
+
+            .app-title-label {
+                font-size: 1.6rem;
+                top: -12px;
+                left: 10px;
+            }
+
+            header h1 {
+                font-size: 2rem;
+            }
+
+            .create-task-btn {
+                padding: 0.6rem 1.2rem;
+                font-size: 0.95rem;
+            }
+
+            .dashboard-grid {
+                gap: 1rem;
+                grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            }
+
+            .task-panel {
+                padding: 1rem;
+                min-height: 280px;
+                max-height: 400px;
+            }
+
+            .task-panel h2 {
+                font-size: 1.4rem;
+            }
+
+            .analytics-section {
+                gap: 1rem;
+                padding-top: 1.2rem;
+            }
+
+            .progress-block {
+                min-width: 160px;
+                padding: 0.7rem;
+            }
+
+            .progress-circle-container {
+                width: 100px;
+                height: 100px;
+                font-size: 2.2rem;
+            }
+
+            .progress-label {
+                font-size: 1rem;
+                margin-top: 0.6rem;
+            }
+
+            .other-analytics-grid {
+                gap: 0.8rem;
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+
+            .analytics-item {
+                padding: 0.6rem 0.8rem;
+            }
+
+            .analytics-value {
+                font-size: 1.8rem;
+            }
+
+            .analytics-label {
+                font-size: 0.8rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 0.8rem;
+            }
+
+            .dashboard-container {
+                padding: 1rem;
+            }
+
+            .app-title-label {
+                font-size: 1.3rem;
+                top: -10px;
+                left: 8px;
+            }
+
+            header {
+                flex-direction: column;
+                align-items: center;
+                margin-bottom: 1.2rem;
+                padding-bottom: 0.8rem;
+            }
+
+            header h1 {
+                font-size: 1.8rem;
+                margin-bottom: 0.8rem;
+            }
+
+            .create-task-btn {
+                width: 100%;
+                font-size: 0.9rem;
+                padding: 0.6rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+            }
+
+            .task-panel {
+                min-height: unset;
+                max-height: 300px;
+                padding: 0.8rem;
+            }
+
+            .task-panel h2 {
+                font-size: 1.2rem;
+                margin-bottom: 0.6rem;
+                padding-bottom: 0.4rem;
+            }
+
+            .task-info strong {
+                font-size: 0.9rem;
+            }
+
+            .task-info small,
+            .task-info em {
+                font-size: 0.75rem;
+            }
+
+            .analytics-section {
+                flex-direction: column;
+                gap: 1.5rem;
+                padding-top: 1rem;
+            }
+
+            /* Stack analytics vertically */
+            .progress-block {
+                width: 100%;
+                max-width: 250px;
+                /* Constrain width when stacked */
+            }
+
+            .progress-circle-container {
+                width: 90px;
+                height: 90px;
+                font-size: 1.8rem;
+            }
+
+            .progress-label {
+                font-size: 0.9rem;
+                margin-top: 0.5rem;
+            }
+
+            .other-analytics-grid {
+                width: 100%;
+                max-width: 400px;
+                grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            }
+
+            /* Full width when stacked */
+            .analytics-item {
+                padding: 0.5rem 0.6rem;
+            }
+
+            .analytics-value {
+                font-size: 1.5rem;
+            }
+
+            .analytics-label {
+                font-size: 0.75rem;
+            }
+
+            .modal-content {
+                padding: 1.2rem;
+                margin: 0 0.8rem;
+            }
+
+            .modal-content h3 {
+                font-size: 1.6rem;
+                margin-bottom: 0.8rem;
+            }
+
+            .modal-content input[type="text"],
+            .modal-content textarea,
+            .modal-content input[type="date"] {
+                padding: 0.6rem;
+                margin-bottom: 0.6rem;
+                font-size: 0.9rem;
+            }
+
+            .modal-buttons {
+                gap: 0.6rem;
+                margin-top: 0.8rem;
+            }
+
+            .modal-buttons button {
+                width: 100%;
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dashboard-grid {
+                min-width: 100%;
+            }
+
+            /* Ensure panels don't get too small */
+            .task-panel {
+                min-height: unset;
+                max-height: 250px;
+            }
+
+            .other-analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* Stack analytics items on very small screens */
+            .analytics-item {
+                width: 100%;
+            }
+
+            /* Full width for individual analytics on smallest screens */
+        }
+    </style>
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <div class="app-title-label">My ToDos</div>
+        <header>
+            <h1>Task Tracker</h1>
+            <button class="create-task-btn" onclick="openModal()">+ Add Task</button>
+        </header>
+
+        <div class="dashboard-grid">
+            <div class="task-panel">
+                <h2>Incomplete Tasks</h2>
+                <div class="task-list-wrapper">
+                    <ul id="incompleteList" class="task-list"></ul>
+                </div>
+            </div>
+
+            <div class="task-panel">
+                <h2>Upcoming Tasks</h2>
+                <div class="task-list-wrapper">
+                    <ul id="upcomingList" class="task-list"></ul>
+                </div>
+            </div>
+
+            <div class="task-panel">
+                <h2>Completed Tasks</h2>
+                <div class="task-list-wrapper">
+                    <ul id="completedList" class="task-list"></ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="analytics-section">
+            <div class="progress-block">
+                <div class="progress-circle-container" style="--progress-percentage: 0%;">
+                    <span id="progressPercentage">0%</span>
+                </div>
+                <p class="progress-label">Completion Ratio</p>
+            </div>
+
+            <div class="other-analytics-grid">
+                <div class="analytics-item">
+                    <span class="analytics-value" id="totalTasksCount">0</span>
+                    <span class="analytics-label">Total Tasks</span>
+                </div>
+                <div class="analytics-item">
+                    <span class="analytics-value" id="dueTodayCount">0</span>
+                    <span class="analytics-label">Due Today</span>
+                </div>
+                <div class="analytics-item">
+                    <span class="analytics-value" id="overdueCount">0</span>
+                    <span class="analytics-label">Overdue</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal hide" id="modal">
+        <div class="modal-content">
+            <h3>Task Details</h3>
+            <form id="taskForm">
+                <input type="text" id="title" placeholder="Task Title" required />
+                <textarea id="desc" placeholder="Description (optional)"></textarea>
+                <input type="date" id="due" />
+                <input type="hidden" id="editingId" />
+                <div class="modal-buttons">
+                    <button type="button" class="cancel-btn" onclick="closeModal()">Cancel</button>
+                    <button type="submit">Save Task</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+        function saveTasks() {
+            localStorage.setItem("tasks", JSON.stringify(tasks));
+        }
+
+        function updateAnalytics() {
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            const totalTasks = tasks.length;
+            const completedTasks = tasks.filter(task => task.completed).length;
+
+            const dueTodayTasks = tasks.filter(task => {
+                if (!task.completed && task.due) {
+                    const taskDueDate = new Date(task.due);
+                    return taskDueDate.getFullYear() === today.getFullYear() &&
+                        taskDueDate.getMonth() === today.getMonth() &&
+                        taskDueDate.getDate() === today.getDate();
+                }
+                return false;
+            }).length;
+
+            const overdueTasks = tasks.filter(task => {
+                if (!task.completed && task.due) {
+                    const taskDueDate = new Date(task.due);
+                    return taskDueDate < today;
+                }
+                return false;
+            }).length;
+
+            let percentage = 0;
+            if (totalTasks > 0) {
+                percentage = Math.round((completedTasks / totalTasks) * 100);
+            }
+
+            document.getElementById("progressPercentage").textContent = `${percentage}%`;
+            document.querySelector(".progress-circle-container").style.setProperty('--progress-percentage', `${percentage}%`);
+
+            document.getElementById("totalTasksCount").textContent = totalTasks;
+            document.getElementById("dueTodayCount").textContent = dueTodayTasks;
+            document.getElementById("overdueCount").textContent = overdueTasks;
+        }
+
+        function renderTasks() {
+            const incomplete = document.getElementById("incompleteList");
+            const completed = document.getElementById("completedList");
+            const upcoming = document.getElementById("upcomingList");
+
+            incomplete.innerHTML = "";
+            completed.innerHTML = "";
+            upcoming.innerHTML = "";
+
+            const now = new Date();
+            const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
+            tasks.forEach((task, index) => {
+                const el = document.createElement("li");
+                el.className = "task";
+                let taskDueDate = task.due ? new Date(task.due) : null;
+                let displayDueDate = task.due ? `<em>Due: ${task.due}</em>` : '';
+
+                el.innerHTML = `
+                <div class="task-info">
+                    <strong>${task.title}</strong>
+                    ${task.description ? `<small>${task.description}</small>` : ""}
+                    ${displayDueDate}
+                </div>
+                <div class="task-controls">
+                    <button class="complete-btn" onclick="toggleComplete(${index})">${task.completed ? "↩️" : "✅"}</button>
+                    <button class="edit-btn" onclick="editTask(${index})">✏️</button>
+                    <button class="delete-btn" onclick="deleteTask(${index})">🗑️</button>
+                </div>
+            `;
+
+                if (task.completed) {
+                    completed.appendChild(el);
+                } else if (taskDueDate && taskDueDate > todayStart) {
+                    upcoming.appendChild(el);
+                } else {
+                    incomplete.appendChild(el);
+                }
+            });
+            updateAnalytics();
+        }
+
+        function openModal() {
+            document.getElementById("modal").classList.remove("hide");
+            document.getElementById("title").focus();
+        }
+
+        function closeModal() {
+            document.getElementById("modal").classList.add("hide");
+            document.getElementById("taskForm").reset();
+            document.getElementById("editingId").value = "";
+        }
+
+        function editTask(index) {
+            const task = tasks[index];
+            document.getElementById("title").value = task.title;
+            document.getElementById("desc").value = task.description || "";
+            document.getElementById("due").value = task.due || "";
+            document.getElementById("editingId").value = index;
+            openModal();
+        }
+
+        function deleteTask(index) {
+            if (confirm("Are you sure you want to delete this task?")) {
+                tasks.splice(index, 1);
+                saveTasks();
+                renderTasks();
+            }
+        }
+
+        function toggleComplete(index) {
+            tasks[index].completed = !tasks[index].completed;
+            saveTasks();
+            renderTasks();
+        }
+
+        document.getElementById("taskForm").onsubmit = function (e) {
+            e.preventDefault();
+            const title = document.getElementById("title").value;
+            const description = document.getElementById("desc").value;
+            const due = document.getElementById("due").value;
+            const editingId = document.getElementById("editingId").value;
+
+            const existingCompleted = editingId !== "" ? tasks[editingId].completed : false;
+            const task = { title, description, due, completed: existingCompleted };
+
+            if (editingId !== "") {
+                tasks[editingId] = { ...tasks[editingId], ...task };
+            } else {
+                tasks.push(task);
+            }
+
+            saveTasks();
+            renderTasks();
+            closeModal();
+        };
+
+        renderTasks();
+    </script>
+</body>
+
+</html>
